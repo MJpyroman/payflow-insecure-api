@@ -13,8 +13,8 @@
 ---
 
 ## 2. SAST — False Positive Requalification (`app/main.py`)
-* **Endpoint & Semgrep Rule ID:** *(e.g. `GET /invoices/{invoice_id}/etag` — exact rule ID)*
-* **Source → Sink Analysis & Business Rationale:** *(explain why MD5 is non-cryptographic here, why the ETag contract must be preserved, and how `# nosemgrep` was documented)*
+* **Endpoint & Semgrep Rule ID:** `GET /invoices/{invoice_id}/etag` — `python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5` (ruleset `p/python`).
+* **Source → Sink Analysis & Business Rationale:** source `invoice_id` → sanitizer : requête SQL paramétrée (`?`) → sink `hashlib.md5` appliqué à des données publiques (`invoice_id:amount:currency`). Le résultat est un ETag de cache HTTP, pas un mot de passe, une signature ni un contrôle d'intégrité : une collision MD5 provoque au pire un cache invalide, sans impact de sécurité. Le test contractuel `test_invoice_cache_etag_format` impose un MD5 hexadécimal de 32 caractères attendu par le CDN : passer en SHA-256 casserait le contrat. La directive `# nosemgrep: <rule-id>` est limitée à cette ligne et à cette seule règle. Les 3 vraies failles sont corrigées : injection SQL → requête paramétrée ; injection de commande → validation `^[A-Za-z0-9.-]{1,253}$` + `subprocess` en liste sans `shell=True` ; désérialisation YAML → `yaml.safe_load`. Le workflow analyse `app/` ; IaC et Docker sont couverts par Checkov et Trivy.
 
 ---
 
