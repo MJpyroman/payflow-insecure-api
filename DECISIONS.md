@@ -1,14 +1,14 @@
 # 📑 Security Architecture Decisions & Triage Log (`payflow-insecure-api`)
 
-**Author(s):** *(Your Name(s))*  
+**Author(s):** *Alexis FOURNIER / Louis BERTIN*  
 **Target Length:** 1 page maximum — concise, factual, and technical.
 
 ---
 
 ## 1. Secret Management — Gitleaks, TruffleHog & Revocation
-* **Secrets purged via `git-filter-repo`:** *(list cleaned files/commits in `.env` and `app/config.py`)*
-* **TruffleHog active verification proof (temporary live secret + revocation):** *(document the temporary zero-privilege secret tested, verified detection, immediate revocation, return to `0 verified`, and why revocation always takes priority over history rewriting)*
-* **`.gitleaks.toml` allowlist rationale:** *(justify scoping the allowlist strictly to the test fixture in `tests/test_api.py`)*
+* **Secrets purged via `git-filter-repo`:** scan initial = 5 leaks Gitleaks, 2 unverified TruffleHog (Postgres, Anthropic). `.env` (commit `2a17b1d` : AWS, Stripe `sk_test_...`, Anthropic `sk-ant-api03-...`, `DATABASE_URL` Postgres) supprimé de tout l'historique (`--invert-paths --path .env`). `JWT_SIGNING_KEY` et `STRIPE_WEBHOOK_SECRET` de `app/config.py` remplacés par `REDACTED` dans tous les commits (`--replace-text`), puis externalisés via `os.getenv`. Un `git rm` ne retire le fichier que du dernier commit : le blob reste lisible dans les commits précédents. Résultat : Gitleaks `no leaks found`, TruffleHog `verified_secrets: 0, unverified_secrets: 0`.
+* **TruffleHog active verification proof (temporary live secret + revocation):** secret temporaire sans privilège : `GitHub PAT classique sans aucun scope` créé le `2026-12-15 18:34:28`, testé avec `trufflehog git file://. --only-verified` → `verified_secrets: 1` (`Detector Type: Github | "verified_secrets": 1`). Révoqué le `2026-12-15 18:36:59`, nouveau scan → `verified_secrets: 0`. La révocation passe avant la réécriture d'historique : un secret poussé est déjà copié (clones, forks, caches, logs CI) ; seule la révocation le rend inutilisable. Dans le workflow, `extra_args` vaut `--only-verified` : l'action `trufflehog@main` passe déjà `--fail`, et le répéter provoque l'erreur `flag 'fail' cannot be repeated`.
+* **`.gitleaks.toml` allowlist rationale:** règles par défaut conservées (`useDefault = true`). L'allowlist utilise `condition = "AND"` : chemin `tests/test_api.py` **et** valeur exacte `sk_test_51PayFlowUnitTestMockKey0{26}`. Toute autre clé, même dans ce fichier, et cette clé dans tout autre fichier restent détectées.
 
 ---
 
