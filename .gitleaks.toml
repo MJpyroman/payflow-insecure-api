@@ -1,0 +1,11 @@
+title = "payflow-insecure-api gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake Stripe test key used only by unit tests"
+condition = "AND"
+paths = ['''tests/test_api\.py$''']
+regexTarget = "match"
+regexes = ['''sk_test_51PayFlowUnitTestMockKey0{26}''']
