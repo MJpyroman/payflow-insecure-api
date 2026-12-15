@@ -19,8 +19,8 @@
 ---
 
 ## 3. SCA — Direct vs. Transitive Dependencies & Reachability
-* **Concrete example from this repository:** *(e.g. `fastapi` → `starlette`, `requests` → `urllib3`)*
-* **Reachability assessment methodology:** *(how to verify whether a vulnerable function is actually reachable at runtime)*
+* **Concrete example from this repository:** `urllib3` n'est pas utilisé par le code : c'est une dépendance transitive de `requests`, figée en `1.26.16` dans `requirements.txt` → 7 CVE HIGH (ex. `CVE-2023-43804`, fuite du header `Cookie` sur redirection cross-origin). `starlette` est transitive de `fastapi==0.109.0` (→ `0.35.1`, `CVE-2024-47874` DoS multipart) mais n'apparaît pas dans `requirements.txt` : `trivy fs` ne la voit pas. Correctif : `fastapi 0.168.1`, `starlette 1.10.0` et `urllib3 2.8.1` épinglés explicitement, `python-multipart 0.0.34`. Rescan : 0 HIGH/CRITICAL, aucun `.trivyignore` nécessaire, `pytest` vert. Export initial conservé dans `triage/trivy_initial_report.json`.
+* **Reachability assessment methodology:** (1) tracer la chaîne de dépendances (`pipdeptree -r -p urllib3`) ; (2) chercher les imports et appels vers la fonction vulnérable (`grep -rn "requests\|urllib3" app/`) : aucun import dans `app/`, donc les CVE `urllib3` sont installées mais non atteignables à l'exécution ; (3) vérifier l'exposition du point d'entrée : `starlette` traite chaque requête, mais `CVE-2024-47874` ne se déclenche que via `request.form()`, appelé uniquement pour les paramètres `Form`/`UploadFile`. L'API n'accepte que du JSON, donc atteignabilité faible. Mise à jour faite quand même : c'est le framework exposé sur Internet, et le prochain endpoint `Form` rendrait la CVE atteignable.
 
 ---
 
