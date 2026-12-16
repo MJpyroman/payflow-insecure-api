@@ -18,7 +18,7 @@ Score = Contexte Actif (1 à 3) × Sévérité CVSS (1 à 3) × Exploitabilité 
 | Métadonnée | Mock enrichi | Trivy brut | Conséquence |
 | :--- | :--- | :--- | :--- |
 | Contexte d'actif | Renseigné par asset (INTERNET_FACING_CRITICAL, INTERNAL_SENSITIVE, INTERNAL_BATCH) | Absent : valeur par défaut INTERNET_FACING_CRITICAL | Toutes les CVE sont traitées comme exposées sur Internet |
-| CISA KEV | Renseigné (CISA_KEV_EXPLOITED) | Absent | Aucune CVE ne peut atteindre le score max 27 |
+| CISA KEV | Renseigné (CISA_KEV_EXPLOITED) | Absent | Score plafonné à 3×3×1 = 9 : aucune CVE ne dépasse P2 |
 | Reachability | Renseigné (UNREACHABLE) | Absent | Aucune CVE ne descend en P4, même non atteignable |
 | Exploit public (PoC) | Renseigné (PUBLIC_POC) | Absent : NO_KNOWN_EXPLOIT par défaut | Exploitabilité sous-estimée |
 | CVSS / Sévérité | Renseigné | Renseigné | Seule donnée commune : le CVSS brut ne suffit pas à prioriser |
