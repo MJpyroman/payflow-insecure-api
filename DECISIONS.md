@@ -27,10 +27,12 @@
 ## 4. Container Hardening — Before vs. After
 | Metric | Initial `Dockerfile` (Vulnerable) | Hardened `Dockerfile` (Multi-Stage / Non-Root) |
 | :--- | :---: | :---: |
-| **Image Size (MB)** | *(fill in)* | *(fill in)* |
-| **Runtime User (`UID`)** | `root (0)` | *(fill in)* |
-| **Shell / `curl` / `nc` Present** | Yes | *(fill in)* |
-| **Trivy `HIGH` / `CRITICAL` CVEs** | *(fill in)* | *(fill in)* |
+| **Image Size (MB)** | 1801 | 147 |
+| **Runtime User (`UID`)** | `root (0)` | `nonroot (65532)` |
+| **Shell / `curl` / `nc` Present** | Yes | No (`exec: "sh": executable file not found in $PATH`) |
+| **Trivy `HIGH` / `CRITICAL` CVEs** | 182 / 1 (corrigeables) | 0 / 0 |
+
+Build multi-stage : `python:3.13-slim-trixie` installe les dépendances dans `/app/deps`, seule l'image finale `gcr.io/distroless/python3-debian13:nonroot` est livrée (pas de shell, pas de gestionnaire de paquets, pas d'outils). `gcr.io/distroless/python3-debian12:nonroot` a été testée : 49 CVE HIGH corrigeables dans Debian mais non reconstruites dans l'image (Debian 12 en LTS), ce qui bloquait `trivy-image.yml`. La variante `debian13` de la même famille distroless passe à 0. `.dockerignore` exclut `.git/`, `.github/`, `infra/`, `tests/`, `triage/`, `.env`.
 
 ---
 
