@@ -37,4 +37,5 @@ Build multi-stage : `python:3.13-slim-trixie` installe les dépendances dans `/a
 ---
 
 ## 5. Automated Risk Triage — Real Trivy Export vs. Enriched Mock Dataset
-* **Raw Trivy output vs. P0–P4 Risk Matrix:** *(explain what metadata a raw SCA scanner lacks — asset exposure, CISA KEV status, code reachability — and why a CVSS 9.8/10.0 `UNREACHABLE` CVE drops to `P4` while an actively exploited CVE escalates to `P0`)*
+* **Raw Trivy output vs. P0–P4 Risk Matrix:** mock enrichi : 2 P0, 2 P1, 2 P2, 3 P3, 3 P4. Trivy réel : 12 CVE, toutes en P2 (score 6). Le scanner brut ne fournit que la sévérité et le CVSS : pas de contexte d'actif (valeur par défaut `INTERNET_FACING_CRITICAL`), pas de statut CISA KEV, pas de reachability. Avec une exploitabilité par défaut `NO_KNOWN_EXPLOIT`, le score est plafonné à 3×3×1 = 9 : aucune CVE ne dépasse P2 et aucune ne descend en P4. Exemple : `CVE-2024-24762` (`python-multipart`) est P2 dans Trivy mais P0 (3×3×3 = 27) dans le mock, car exploitée (KEV) sur un actif exposé. À l'inverse, `CVE-2024-3094` (CVSS 10.0) et `CVE-2023-35116` (CVSS 9.8) tombent en P4 : exploitabilité `UNREACHABLE` = 0, donc score nul quel que soit le CVSS. Le CVSS brut mesure la gravité théorique, pas le risque réel.
+
